@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taskly — AI Priority Planner</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Fraunces:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="site-header">
+    <a class="brand" href="#">
+      <div class="brand-mark">✦</div>
+      <span class="brand-name">Task<span>ly</span></span>
+    </a>
+    <span class="hdr-date" id="headerDate"></span>
+  </header>
+
+  <div id="corsBanner" style="display:none;background:#fef3dc;border-bottom:1px solid #dfc9a8;padding:10px 40px;font-size:12.5px;color:#7a5c2a;font-family:'DM Sans',sans-serif;text-align:center">
+    <strong>Open this file via a local server</strong> for the AI to work.
+    In your terminal: <code style="background:rgba(0,0,0,.07);padding:2px 7px;border-radius:4px">npx serve .</code> — then open the printed URL in your browser.
+  </div>
+  <script>
+    if (location.protocol === 'file:') document.getElementById('corsBanner').style.display = 'block';
+  </script>
+
+
+  <div class="wrap">
+    <div class="row g-4" style="--bs-gutter-x:32px">
+
+      <!-- LEFT -->
+      <div class="col-12 col-lg-5">
+        <div class="step-lbl">Step 01</div>
+        <div class="sec-title">Add this week's <em>tasks</em></div>
+
+        <div class="form-card mb-3">
+          <div class="mb-3">
+            <label class="f-label">Task Name <span style="color:var(--blush)">*</span></label>
+            <input class="f-input" id="taskName" placeholder="e.g. Organic Chemistry Lab Report" autocomplete="off"/>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-7">
+              <label class="f-label">Deadline <span style="color:var(--blush)">*</span></label>
+              <input class="f-input" id="taskDeadline" type="date"/>
+            </div>
+            <div class="col-5">
+              <label class="f-label">Est. Hours <span class="opt-tag">(optional)</span></label>
+              <input class="f-input" id="taskHours" type="number" min="0.5" max="99" step="0.5" placeholder="3"/>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="f-label">Task Type</label>
+              <select class="f-select" id="taskType">
+                <option value="">— Select —</option>
+                <option>Lab Report</option>
+                <option>Essay / Paper</option>
+                <option>Presentation</option>
+                <option>Quiz / Exam</option>
+                <option>Coding / Project</option>
+                <option>Practicum</option>
+                <option>Research</option>
+                <option>Routine Assignment</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="f-label">Subject / Course</label>
+              <input class="f-input" id="taskSubject" placeholder="e.g. Organic Chem"/>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="f-label">Difficulty</label>
+            <div class="pill-grp">
+              <div class="pill-opt sage"><input type="radio" name="diff" id="d1" value="Easy"><label for="d1">Easy</label></div>
+              <div class="pill-opt sand"><input type="radio" name="diff" id="d2" value="Medium" checked><label for="d2">Medium</label></div>
+              <div class="pill-opt blush"><input type="radio" name="diff" id="d3" value="Hard"><label for="d3">Hard</label></div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="f-label">Work Type</label>
+            <div class="pill-grp">
+              <div class="pill-opt sky"><input type="radio" name="ptype" id="p1" value="Individual" checked><label for="p1">👤 Individual</label></div>
+              <div class="pill-opt lav"><input type="radio" name="ptype" id="p2" value="Group"><label for="p2">👥 Group</label></div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="f-label">Grade Weight</label>
+            <div class="pill-grp flex-wrap" style="gap:6px">
+              <div class="pill-opt sage"><input type="radio" name="weight" id="w1" value="Low"><label for="w1">Low</label></div>
+              <div class="pill-opt sand"><input type="radio" name="weight" id="w2" value="Medium" checked><label for="w2">Medium</label></div>
+              <div class="pill-opt sky"><input type="radio" name="weight" id="w3" value="High"><label for="w3">High</label></div>
+              <div class="pill-opt blush"><input type="radio" name="weight" id="w4" value="Final"><label for="w4">Final / Exam</label></div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="f-label">Notes <span class="opt-tag">(optional)</span></label>
+            <textarea class="f-textarea" id="taskNotes" placeholder="e.g. Need lab access, coordinate with teammates first..."></textarea>
+          </div>
+
+          <button class="add-btn" onclick="addTask()">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7.5" cy="7.5" r="6.5"/><line x1="7.5" y1="4.5" x2="7.5" y2="10.5"/><line x1="4.5" y1="7.5" x2="10.5" y2="7.5"/></svg> Add to List
+          </button>
+        </div>
+
+        <!-- TASK LIST -->
+        <div class="d-flex align-items-center justify-content-between mb-2 px-1">
+          <div class="step-lbl mb-0">Step 02</div>
+          <span id="taskCount" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-3)">0 tasks</span>
+        </div>
+
+        <div class="task-list mb-3" id="taskList">
+          <div class="empty-st">
+            <div class="empty-icon">🗒️</div>
+            No tasks yet.<br>Fill out the form above and click <strong style="color:var(--text)">"Add to List"</strong>
+          </div>
+        </div>
+
+        <button class="analyze-btn" id="analyzeBtn" onclick="analyzeTask()" disabled>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.5 3.5L13 6l-2.5 2.5.6 3.5L8 10.4l-3.1 1.6.6-3.5L3 6l3.5-.5L8 1z"/></svg> Analyze &amp; Prioritize
+        </button>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="col-12 col-lg-7">
+        <div class="result-sticky">
+          <div class="step-lbl">Step 03</div>
+          <div class="sec-title" style="color:var(--sage);">AI <em>Recommendations</em></div>
+
+          <div class="result-card">
+
+            <div class="r-placeholder" id="placeholder">
+              <div class="r-glyph">🌿</div>
+              <div class="r-title">Waiting for your tasks</div>
+              <div class="r-sub">Add at least one task, then click <strong>Analyze &amp; Prioritize</strong> to get a calm, clear plan.</div>
+            </div>
+
+            <div class="loading-wrap" id="loadingWrap">
+              <div class="spinner"></div>
+              <div class="loading-title">Thinking it through…</div>
+              <div class="loading-sub">deadlines · difficulty · workload</div>
+              <div class="dots"><span></span><span></span><span></span></div>
+            </div>
+
+            <div class="result-body" id="resultBody">
+              <div class="r-topbar">
+                <div class="r-topbar-title">Priority Order</div>
+                <div class="r-badge" id="resultMeta"></div>
+              </div>
+              <div id="strategyWrap"></div>
+              <div id="priorityList"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
